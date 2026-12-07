@@ -1,0 +1,41 @@
+.{
+    .name = .glfw_zig,
+    .version = "1.0.0",
+    .dependencies = .{
+        .glfw = .{
+            .url = "git+https://github.com/glfw/glfw?ref=3.5.1#d9d6f0f1f967807ffade6598ea9a631ebaf37a56",
+            .hash = "N-V-__8AACdFSgBQD7teB9tbCMkV6CbZOAg67Mu3sMAakG0G",
+        },
+        .toolbox = .{
+            .url = "git+https://github.com/tiawl/toolbox?ref=2.3.1#b91fef3ad72b3a2d2ad8a6eceba00c5d1701d2a6",
+            .hash = "toolbox-2.3.1-kRAu4OOaAAA15_4GKy9PeeZXvdc3s0JQnwUz3cpQe2u9",
+        },
+        .wayland_zig = .{
+            .url = "git+https://github.com/tiawl/wayland.zig?ref=wayland-protocols-1.50#b1b49590a37b27aa2b036523aaebde54d5325cdd",
+            .hash = "wayland_zig-1.0.0-JmY-jxN7CgCDjeP2m_bHtGSStbjtT1ocd8jiL5-5dZmD",
+            .lazy = true,
+        },
+        .X11_zig = .{
+            .url = "git+https://github.com/tiawl/X11.zig?ref=libX11-1.8.14#d3b990c46df844e441e8d03b371263d601421c54",
+            .hash = "X11_zig-1.0.0-UuAzbH39wQCn0iCQk7tSjmCv4A8R5D81kXNX19RYcRZ0",
+            .lazy = true,
+        },
+        .vulkan_zig = .{
+            .url = "git+https://github.com/tiawl/vulkan.zig?ref=toolbox-2.3.1#de22c12306162c5b679f6fb4dff800f242fc7f4b",
+            .hash = "vulkan_zig-1.0.3-p2wg3pnwkAH9I38iwvYtC_rGJwrMTW36CwecZHDL-WMN",
+        },
+        .evdev_zig = .{
+            .url = "git+https://github.com/thearchivalone/glfw-evdev.zig.git#b544c47a0871cd2ab7fc38bb4ee094ea3c712222",
+            .hash = "evdev_zig-7.2.0-wqdBTI8iAQDeZImeMhHFXHjr-PvXqTr6B6WpDbNM9NCT",
+            .lazy = true,
+        },
+    },
+    .minimum_zig_version = "0.17.0",
+    .fingerprint = 0xcba456a5a3d8bb36,
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "glfw",
+        "LICENSE",
+    },
+}
