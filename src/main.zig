@@ -1,6 +1,7 @@
 const std = @import("std");
-const runtime = @import("zEngine");
+const ze = @import("zEngine");
+const c = @import("c");
 
 pub fn main() !void {
-    try runtime.bufferedPrint();
+    try ze.run();
 }
