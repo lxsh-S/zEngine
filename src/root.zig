@@ -32,12 +32,62 @@ pub fn run() !void {
         return;
     }
 
+    const vertices: [3][3]f32 = .{
+        .{ -0.5, -0.5, 0.0 },
+        .{ 0.5, -0.5, 0.0 },
+        .{ 0.0, 0.5, 0.0 },
+    };
+
+    var vao: u32 = 0;
+    c.glGenVertexArrays(1, &vao);
+
+    var vbo: u32 = 0;
+    c.glGenBuffers(1, &vbo);
+
+    // VERTEX SHADER
+    // getting the source data
+    // - embedding the file (fastt!!)
+    const vs_src: [*c]const u8 = @embedFile("assets/shaders/vertex.glsl");
+    const vs: u32 = c.glCreateShader(c.GL_VERTEX_SHADER);
+    c.glShaderSource(vs, 1, &vs_src, null);
+    c.glCompileShader(vs);
+
+    // FRAGMENT SHADER
+    // same for fragment shader
+    const fs_src: [*c]const u8 = @embedFile("assets/shaders/fragment.glsl");
+    const fs: u32 = c.glCreateShader(c.GL_FRAGMENT_SHADER);
+    c.glShaderSource(fs, 1, &fs_src, null);
+    c.glCompileShader(fs);
+
+    // making the shader program
+    const program = c.glCreateProgram();
+    c.glAttachShader(program, vs);
+    c.glAttachShader(program, fs);
+
+    // linkign
+    c.glLinkProgram(program);
+
+    // deleting the old ones
+    c.glDeleteShader(vs);
+    c.glDeleteShader(fs);
+
+    c.glBindVertexArray(vao);
+    c.glBindBuffer(c.GL_ARRAY_BUFFER, vbo);
+    c.glBufferData(c.GL_ARRAY_BUFFER, @sizeOf(f32) * 9, &vertices, c.GL_STATIC_DRAW);
+
+    c.glVertexAttribPointer(0, 3, c.GL_FLOAT, c.GL_FALSE, 3 * @sizeOf(f32), @ptrFromInt(0));
+    c.glEnableVertexAttribArray(0);
+
     // so as 0, while window not close
     while (c.glfwWindowShouldClose(window) == 0) {
         c.glfwPollEvents();
 
         c.glad_glClearColor.?(0.4, 0.4, 0.4, 1);
         c.glad_glClear.?(c.GL_COLOR_BUFFER_BIT);
+
+        c.glUseProgram(program);
+        c.glBindVertexArray(vao);
+        c.glDrawArrays(c.GL_TRIANGLES, 0, 3);
 
         c.glfwSwapBuffers(window);
     }
