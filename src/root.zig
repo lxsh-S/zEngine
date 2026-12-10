@@ -32,10 +32,16 @@ pub fn run() !void {
         return;
     }
 
-    const vertices: [3][3]f32 = .{
-        .{ -0.5, -0.5, 0.0 },
-        .{ 0.5, -0.5, 0.0 },
-        .{ 0.0, 0.5, 0.0 },
+    const vertices = [_]f32{
+        0.5,  0.5,  0.0,
+        0.5,  -0.5, 0.0,
+        -0.5, -0.5, 0.0,
+        -0.5, 0.5,  0.0,
+    };
+
+    const indices = [_]u32{
+        0, 1, 3, //first triangle
+        1, 2, 3, //second
     };
 
     var vao: u32 = 0;
@@ -43,6 +49,9 @@ pub fn run() !void {
 
     var vbo: u32 = 0;
     c.glGenBuffers(1, &vbo);
+
+    var ebo: u32 = 0;
+    c.glGenBuffers(1, &ebo);
 
     // VERTEX SHADER
     // getting the source data
@@ -73,7 +82,10 @@ pub fn run() !void {
 
     c.glBindVertexArray(vao);
     c.glBindBuffer(c.GL_ARRAY_BUFFER, vbo);
-    c.glBufferData(c.GL_ARRAY_BUFFER, @sizeOf(f32) * 9, &vertices, c.GL_STATIC_DRAW);
+    c.glBufferData(c.GL_ARRAY_BUFFER, @sizeOf(f32) * 18, &vertices, c.GL_STATIC_DRAW);
+
+    c.glBindBuffer(c.GL_ELEMENT_ARRAY_BUFFER, ebo);
+    c.glBufferData(c.GL_ELEMENT_ARRAY_BUFFER, @sizeOf(f32) * 6, &indices, c.GL_STATIC_DRAW);
 
     c.glVertexAttribPointer(0, 3, c.GL_FLOAT, c.GL_FALSE, 3 * @sizeOf(f32), @ptrFromInt(0));
     c.glEnableVertexAttribArray(0);
@@ -87,8 +99,7 @@ pub fn run() !void {
 
         c.glUseProgram(program);
         c.glBindVertexArray(vao);
-        c.glDrawArrays(c.GL_TRIANGLES, 0, 3);
-
+        c.glDrawElements(c.GL_TRIANGLES, 6, c.GL_UNSIGNED_INT, @ptrFromInt(0));
         c.glfwSwapBuffers(window);
     }
 }
