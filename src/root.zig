@@ -1,6 +1,8 @@
 const std = @import("std");
 const c = @import("c");
 
+const buffer = @import("../src/graphics/opengl/buffer.zig");
+
 pub fn run() !void {
     // initing glfw
     if (c.glfwInit() == 0) {
