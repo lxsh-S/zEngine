@@ -1,6 +1,7 @@
 const std = @import("std");
 const c = @import("c");
 
+const VertexArray = @import("graphics/opengl/vertex_array.zig").VertexArray;
 const buffer = @import("../src/graphics/opengl/buffer.zig");
 
 pub fn run() !void {
@@ -46,14 +47,7 @@ pub fn run() !void {
         1, 2, 3, //second
     };
 
-    var vao: u32 = 0;
-    c.glGenVertexArrays(1, &vao);
-
-    var vbo: u32 = 0;
-    c.glGenBuffers(1, &vbo);
-
-    var ebo: u32 = 0;
-    c.glGenBuffers(1, &ebo);
+    var vao = VertexArray.init(&vertices, &indices);
 
     // VERTEX SHADER
     // getting the source data
@@ -82,12 +76,7 @@ pub fn run() !void {
     c.glDeleteShader(vs);
     c.glDeleteShader(fs);
 
-    c.glBindVertexArray(vao);
-    c.glBindBuffer(c.GL_ARRAY_BUFFER, vbo);
-    c.glBufferData(c.GL_ARRAY_BUFFER, @sizeOf(f32) * 18, &vertices, c.GL_STATIC_DRAW);
-
-    c.glBindBuffer(c.GL_ELEMENT_ARRAY_BUFFER, ebo);
-    c.glBufferData(c.GL_ELEMENT_ARRAY_BUFFER, @sizeOf(f32) * 6, &indices, c.GL_STATIC_DRAW);
+    vao.bind();
 
     c.glVertexAttribPointer(0, 3, c.GL_FLOAT, c.GL_FALSE, 3 * @sizeOf(f32), @ptrFromInt(0));
     c.glEnableVertexAttribArray(0);
@@ -100,8 +89,9 @@ pub fn run() !void {
         c.glad_glClear.?(c.GL_COLOR_BUFFER_BIT);
 
         c.glUseProgram(program);
-        c.glBindVertexArray(vao);
+        vao.bind();
         c.glDrawElements(c.GL_TRIANGLES, 6, c.GL_UNSIGNED_INT, @ptrFromInt(0));
+
         c.glfwSwapBuffers(window);
     }
 }
