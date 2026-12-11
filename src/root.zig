@@ -55,7 +55,8 @@ pub fn run() !void {
 
     // FRAGMENT SHADER
     const fs_src: [*c]const u8 = @embedFile("assets/shaders/fragment.glsl");
-    const shader = Shader.init(vs_src, fs_src);
+
+    const shader = try Shader.init(vs_src, fs_src);
 
     vao.bind();
 
