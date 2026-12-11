@@ -1,6 +1,7 @@
 const std = @import("std");
 const c = @import("c");
 
+const Shader = @import("graphics/opengl/shader.zig").Shader;
 const VertexArray = @import("graphics/opengl/vertex_array.zig").VertexArray;
 const buffer = @import("../src/graphics/opengl/buffer.zig");
 
@@ -50,31 +51,11 @@ pub fn run() !void {
     var vao = VertexArray.init(&vertices, &indices);
 
     // VERTEX SHADER
-    // getting the source data
-    // - embedding the file (fastt!!)
     const vs_src: [*c]const u8 = @embedFile("assets/shaders/vertex.glsl");
-    const vs: u32 = c.glCreateShader(c.GL_VERTEX_SHADER);
-    c.glShaderSource(vs, 1, &vs_src, null);
-    c.glCompileShader(vs);
 
     // FRAGMENT SHADER
-    // same for fragment shader
     const fs_src: [*c]const u8 = @embedFile("assets/shaders/fragment.glsl");
-    const fs: u32 = c.glCreateShader(c.GL_FRAGMENT_SHADER);
-    c.glShaderSource(fs, 1, &fs_src, null);
-    c.glCompileShader(fs);
-
-    // making the shader program
-    const program = c.glCreateProgram();
-    c.glAttachShader(program, vs);
-    c.glAttachShader(program, fs);
-
-    // linkign
-    c.glLinkProgram(program);
-
-    // deleting the old ones
-    c.glDeleteShader(vs);
-    c.glDeleteShader(fs);
+    const shader = Shader.init(vs_src, fs_src);
 
     vao.bind();
 
@@ -88,7 +69,7 @@ pub fn run() !void {
         c.glad_glClearColor.?(0.4, 0.4, 0.4, 1);
         c.glad_glClear.?(c.GL_COLOR_BUFFER_BIT);
 
-        c.glUseProgram(program);
+        shader.bind();
         vao.bind();
         c.glDrawElements(c.GL_TRIANGLES, 6, c.GL_UNSIGNED_INT, @ptrFromInt(0));
 
