@@ -29,7 +29,7 @@ pub const Shader = struct {
         if (vs_success == 0) {
             var infoLog: [512]u8 = undefined;
             c.glGetShaderInfoLog(vs, 512, null, @ptrCast(&infoLog));
-            std.debug.print("Vertex Shader Compilation failed: {s}\n", .{infoLog});
+            std.log.err("Vertex Shader Compilation failed: {s}\n", .{infoLog});
 
             return ShaderError.VertexShaderCompilationFailed;
         }
@@ -48,7 +48,7 @@ pub const Shader = struct {
         if (fs_success == 0) {
             var infoLog: [512]u8 = undefined;
             c.glGetShaderInfoLog(fs, 512, null, @ptrCast(&infoLog));
-            std.debug.print("Fragment Shader Compilation failed: {s}\n", .{infoLog});
+            std.log.err("Fragment Shader Compilation failed: {s}\n", .{infoLog});
 
             return ShaderError.FragmentShaderCompilationFailed;
         }

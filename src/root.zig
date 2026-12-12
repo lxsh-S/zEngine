@@ -5,10 +5,16 @@ const Shader = @import("graphics/opengl/shader.zig").Shader;
 const VertexArray = @import("graphics/opengl/vertex_array.zig").VertexArray;
 const buffer = @import("../src/graphics/opengl/buffer.zig");
 
+pub const recommended_std_options: std.Options = .{
+    .logFn = @import("core/log.zig").log,
+};
+
 pub fn run() void {
+    std.log.info("Beating the shit out of your computer, GL! :)\n", .{});
+
     // initing glfw
     if (c.glfwInit() == 0) {
-        std.debug.print("zEngine failed to init glfw", .{});
+        std.log.err("zEngine failed to init glfw", .{});
         return;
     }
     defer c.glfwTerminate();
@@ -21,7 +27,7 @@ pub fn run() void {
     const window = c.glfwCreateWindow(1920, 1080, "zEngine", null, null);
 
     if (window == null) {
-        std.debug.print("zEngine failed to init glfw window :(", .{});
+        std.log.err("zEngine failed to init glfw window :(", .{});
         return;
     }
     defer c.glfwDestroyWindow(window);
@@ -32,7 +38,7 @@ pub fn run() void {
 
     const loader: c.GLADloadproc = @ptrCast(&c.glfwGetProcAddress);
     if (c.gladLoadGLLoader(loader) == 0) {
-        std.debug.print("zEngine failed to load glad", .{});
+        std.log.err("zEngine failed to load glad", .{});
         return;
     }
 
@@ -57,7 +63,7 @@ pub fn run() void {
     const fs_src: [*c]const u8 = @embedFile("assets/shaders/fragment.glsl");
 
     const shader = Shader.init(vs_src, fs_src) catch |err| {
-        std.debug.print("error creating the shader..\n", .{err});
+        std.log.err("error creating the shader..\n", .{err});
         return;
     };
 
@@ -79,4 +85,6 @@ pub fn run() void {
 
         c.glfwSwapBuffers(window);
     }
+
+    std.log.info("You saved it today, but will be destroyed someday soon -_-\n", .{});
 }
