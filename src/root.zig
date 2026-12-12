@@ -5,7 +5,7 @@ const Shader = @import("graphics/opengl/shader.zig").Shader;
 const VertexArray = @import("graphics/opengl/vertex_array.zig").VertexArray;
 const buffer = @import("../src/graphics/opengl/buffer.zig");
 
-pub fn run() !void {
+pub fn run() void {
     // initing glfw
     if (c.glfwInit() == 0) {
         std.debug.print("zEngine failed to init glfw", .{});
@@ -56,7 +56,10 @@ pub fn run() !void {
     // FRAGMENT SHADER
     const fs_src: [*c]const u8 = @embedFile("assets/shaders/fragment.glsl");
 
-    const shader = try Shader.init(vs_src, fs_src);
+    const shader = Shader.init(vs_src, fs_src) catch |err| {
+        std.debug.print("error creating the shader..\n", .{err});
+        return;
+    };
 
     vao.bind();
 

@@ -44,8 +44,8 @@ pub const Shader = struct {
         c.glCompileShader(fs);
 
         var fs_success: i32 = 0;
-        c.glGetShaderiv(vs, c.GL_COMPILE_STATUS, &fs_success);
-        if (vs_success == 0) {
+        c.glGetShaderiv(fs, c.GL_COMPILE_STATUS, &fs_success);
+        if (fs_success == 0) {
             var infoLog: [512]u8 = undefined;
             c.glGetShaderInfoLog(fs, 512, null, @ptrCast(&infoLog));
             std.debug.print("Fragment Shader Compilation failed: {s}\n", .{infoLog});
