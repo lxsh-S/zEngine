@@ -106,7 +106,7 @@ pub const Window = struct {
     }
 
     pub fn shouldCloseWindow(self: *const Window) bool {
-        return c.glfwWindowShouldClose(self.window) == 0;
+        return c.glfwWindowShouldClose(self.window) != 0;
     }
 
     pub fn deinit(self: *Window, allocator: std.mem.Allocator) void {
