@@ -1,8 +1,6 @@
 const std = @import("std");
 
-const c = @import(",,/c.zig");
-const glfw = c.glfw;
-const gl = c.glad;
+const c = @import("c");
 
 pub const WindowError = error{
     InitializeFailed,
@@ -38,8 +36,82 @@ fn getDefaultHeight() u32 {
 }
 
 pub const Window = struct {
-    window: c.Window,
+    window: *c.GLFWwindow,
     data: WindowData,
 
-    pub fn init(allocator: std.mem.Allocator, params: WindowParams) WindowError!*Window {}
+    pub fn init(allocator: std.mem.Allocator, params: WindowParams) WindowError!*Window {
+        if (c.glfwInit() == 0) {
+            std.log.err("Failed to initialize glfw!\n", .{});
+            return WindowError.InitializeFailed;
+        }
+        errdefer c.glfwTerminate();
+
+        c.glfwWindowHint(c.GLFW_CONTEXT_VERSION_MAJOR, 3);
+        c.glfwWindowHint(c.GLFW_CONTEXT_VERSION_MINOR, 3);
+        c.glfwWindowHint(c.GLFW_OPENGL_PROFILE, c.GLFW_OPENGL_CORE_PROFILE);
+
+        const title = allocator.dupeSentinel(u8, params.title, 0) catch |err| {
+            std.log.err("failed to duplicate window title: .{}", .{err});
+            return WindowError.MemoryError;
+        };
+
+        defer allocator.free(title);
+
+        const width = if (params.width) |w| w else getDefaultWidth();
+        const height = if (params.height) |h| h else getDefaultHeight();
+
+        const window = c.glfwCreateWindow(@intCast(width), @intCast(height), title, null, null) orelse {
+            std.log.err("failed to init a glfw window!", .{});
+            return WindowError.InitializeFailed;
+        };
+        errdefer c.glfwDestroyWindow(window);
+
+        c.glfwMakeContextCurrent(window);
+        Window.SetVsync(true);
+
+        const loader: c.GLADloadproc = @ptrCast(&c.glfwGetProcAddress);
+        if (c.gladLoadGLLoader(loader) == 0) {
+            std.log.err("failed to load glad\n", .{});
+            return WindowError.ContextLoadFailed;
+        }
+
+        const win = allocator.create(Window) catch |err| {
+            std.log.err("failed to allocate window!: .{t}", .{err});
+            return WindowError.MemoryError;
+        };
+
+        win.* = Window{ .window = window, .data = WindowData{
+            .width = width,
+            .height = height,
+        } };
+
+        var fb_width: c_int = undefined;
+        var fb_height: c_int = undefined;
+        c.glfwGetFramebufferSize(window, &fb_width, &fb_height);
+        c.glViewport(0, 0, fb_width, fb_height);
+
+        return win;
+    }
+
+    pub fn SetVsync(value: bool) void {
+        c.glfwSwapInterval(@intFromBool(value));
+    }
+
+    pub fn HandleInput(_: *const Window) void {
+        c.glfwPollEvents();
+    }
+
+    pub fn swapBuffers(self: *const Window) void {
+        c.glfwSwapBuffers(self.window);
+    }
+
+    pub fn shouldCloseWindow(self: *const Window) bool {
+        return c.glfwWindowShouldClose(self.window) == 0;
+    }
+
+    pub fn deinit(self: *Window, allocator: std.mem.Allocator) void {
+        c.glfwTerminate();
+        c.glfwDestroyWindow(self.window);
+        allocator.destroy(self);
+    }
 };

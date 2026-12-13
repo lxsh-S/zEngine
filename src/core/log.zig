@@ -15,7 +15,7 @@ pub fn log(
     comptime format: []const u8,
     args: anytype,
 ) void {
-    if (comptime builtin.mode == .ReleaseFast and level == .debug) {
+    if (comptime builtin.mode == .fast and level == .debug) {
         return;
     }
 
@@ -26,17 +26,15 @@ pub fn log(
         .debug => Color.green,
     };
 
-    const scope_prefix = if (scope == .default) {
-        "";
-    } else {
-        "(" ++ @tagName(scope) ++ "): ";
-    };
+    const scope_prefix = if (scope == .default) "" else "(" ++ @tagName(scope) ++ "): ";
 
     const prefix = "[" ++ comptime level.asText() ++ "]" ++ scope_prefix;
 
     var buffer: [256]u8 = undefined;
-    const stderr = std.debug.lockStderrWriter(&buffer);
-    defer std.debug.unlockStderrWriter();
+    const stderr = std.debug.lockStderr(&buffer);
+    defer std.debug.unlockStderr();
 
-    stderr.print(color ++ prefix ++ format ++ Color.reset ++ "\n", args) catch return;
+    const w = &stderr.file_writer.interface;
+    w.print(color ++ prefix ++ format ++ Color.reset ++ "\n", args) catch return;
+    w.flush() catch {};
 }

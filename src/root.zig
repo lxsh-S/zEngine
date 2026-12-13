@@ -4,6 +4,7 @@ const c = @import("c");
 const Shader = @import("graphics/opengl/shader.zig").Shader;
 const VertexArray = @import("graphics/opengl/vertex_array.zig").VertexArray;
 const buffer = @import("../src/graphics/opengl/buffer.zig");
+const Window = @import("core/window.zig").Window;
 
 pub const recommended_std_options: std.Options = .{
     .logFn = @import("core/log.zig").log,
@@ -11,36 +12,20 @@ pub const recommended_std_options: std.Options = .{
 
 pub fn run() void {
     std.log.info("Beating the shit out of your computer, GL! :)\n", .{});
+    var gpa = std.heap.DebugAllocator(.{}){};
+    defer _ = gpa.deinit();
+    const allocator = gpa.allocator();
 
-    // initing glfw
-    if (c.glfwInit() == 0) {
-        std.log.err("zEngine failed to init glfw", .{});
+    const window = Window.init(allocator, .{
+        .title = "zEngine",
+        .width = null,
+        .height = null,
+    }) catch |err| {
+        std.log.err("window init failed: '{t}'", .{err});
         return;
-    }
-    defer c.glfwTerminate();
+    };
 
-    c.glfwWindowHint(c.GLFW_CONTEXT_VERSION_MAJOR, 3);
-    c.glfwWindowHint(c.GLFW_CONTEXT_VERSION_MINOR, 3);
-    c.glfwWindowHint(c.GLFW_OPENGL_PROFILE, c.GLFW_OPENGL_CORE_PROFILE);
-
-    // creating the window handle
-    const window = c.glfwCreateWindow(1920, 1080, "zEngine", null, null);
-
-    if (window == null) {
-        std.log.err("zEngine failed to init glfw window :(", .{});
-        return;
-    }
-    defer c.glfwDestroyWindow(window);
-
-    c.glfwMakeContextCurrent(window);
-    // v-sync
-    c.glfwSwapInterval(1);
-
-    const loader: c.GLADloadproc = @ptrCast(&c.glfwGetProcAddress);
-    if (c.gladLoadGLLoader(loader) == 0) {
-        std.log.err("zEngine failed to load glad", .{});
-        return;
-    }
+    defer window.deinit(allocator);
 
     const vertices = [_]f32{
         0.5,  0.5,  0.0,
@@ -63,7 +48,7 @@ pub fn run() void {
     const fs_src: [*c]const u8 = @embedFile("assets/shaders/fragment.glsl");
 
     const shader = Shader.init(vs_src, fs_src) catch |err| {
-        std.log.err("error creating the shader..\n", .{err});
+        std.log.err("error creating the shader.. : {t}\n", .{err});
         return;
     };
 
@@ -73,8 +58,8 @@ pub fn run() void {
     c.glEnableVertexAttribArray(0);
 
     // so as 0, while window not close
-    while (c.glfwWindowShouldClose(window) == 0) {
-        c.glfwPollEvents();
+    while (!window.shouldCloseWindow()) {
+        window.HandleInput();
 
         c.glad_glClearColor.?(0.4, 0.4, 0.4, 1);
         c.glad_glClear.?(c.GL_COLOR_BUFFER_BIT);
@@ -83,8 +68,10 @@ pub fn run() void {
         vao.bind();
         c.glDrawElements(c.GL_TRIANGLES, 6, c.GL_UNSIGNED_INT, @ptrFromInt(0));
 
-        c.glfwSwapBuffers(window);
+        window.swapBuffers();
     }
+
+    window.HandleInput();
 
     std.log.info("You saved it today, but will be destroyed someday soon -_-\n", .{});
 }
