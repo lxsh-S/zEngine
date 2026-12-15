@@ -1,6 +1,7 @@
 const std = @import("std");
 const c = @import("c");
 
+const Application = @import("core/application.zig").Application;
 const Shader = @import("graphics/opengl/shader.zig").Shader;
 const VertexArray = @import("graphics/opengl/vertex_array.zig").VertexArray;
 const buffer = @import("../src/graphics/opengl/buffer.zig");
@@ -16,16 +17,16 @@ pub fn run() void {
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
-    const window = Window.init(allocator, .{
+    const app = Application.init(allocator, .{
         .title = "zEngine",
         .width = null,
         .height = null,
     }) catch |err| {
-        std.log.err("window init failed: '{t}'", .{err});
+        std.log.err("Application init failed: '{t}'", .{err});
         return;
     };
 
-    defer window.deinit(allocator);
+    defer app.deinit();
 
     const vertices = [_]f32{
         0.5,  0.5,  0.0,
@@ -58,8 +59,8 @@ pub fn run() void {
     c.glEnableVertexAttribArray(0);
 
     // so as 0, while window not close
-    while (!window.shouldCloseWindow()) {
-        window.HandleInput();
+    while (!app.window.shouldCloseWindow()) {
+        app.window.HandleInput();
 
         c.glad_glClearColor.?(0.4, 0.4, 0.4, 1);
         c.glad_glClear.?(c.GL_COLOR_BUFFER_BIT);
@@ -68,10 +69,10 @@ pub fn run() void {
         vao.bind();
         c.glDrawElements(c.GL_TRIANGLES, 6, c.GL_UNSIGNED_INT, @ptrFromInt(0));
 
-        window.swapBuffers();
+        app.window.swapBuffers();
     }
 
-    window.HandleInput();
+    app.window.HandleInput();
 
     std.log.info("You saved it today, but will be destroyed someday soon -_-\n", .{});
 }

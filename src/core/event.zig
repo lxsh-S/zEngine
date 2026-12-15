@@ -1,5 +1,6 @@
 const std = @import("std");
 const c = @import("c");
+const Window = @import("window.zig").Window;
 
 pub const MouseButton = enum(u8) {
     Left = 0,
@@ -16,7 +17,7 @@ pub const Key = enum(u16) {
     Unknown = 0,
     Space = 32,
     Apostrophe = 39,
-    COmma = 44,
+    Comma = 44,
     Minus = 45,
     Period = 46,
     Slash = 47,
@@ -78,7 +79,7 @@ pub const Key = enum(u16) {
     PageDown = 267,
     Home = 268,
     End = 269,
-    CapsLock = 281,
+    CapsLock = 280,
     ScrollLock = 281,
     NumLock = 282,
     PrintScreen = 283,
@@ -134,4 +135,112 @@ pub const Key = enum(u16) {
     RightAlt = 346,
     RightSuper = 347,
     Menu = 348,
+
+    // mapping our type to glfw
+    pub fn fromGLFW(key: c_int) Key {
+        return switch (key) {
+            c.GLFW_KEY_SPACE => .Space,
+            c.GLFW_KEY_APOSTROPHE => .Apostrophe,
+            c.GLFW_KEY_COMMA => .Comma,
+            c.GLFW_KEY_MINUS => .Minus,
+            c.GLFW_KEY_PERIOD => .Period,
+            c.GLFW_KEY_SLASH => .Slash,
+            c.GLFW_KEY_0 => .Num0,
+            c.GLFW_KEY_1 => .Num1,
+            c.GLFW_KEY_2 => .Num2,
+            c.GLFW_KEY_3 => .Num3,
+            c.GLFW_KEY_4 => .Num4,
+            c.GLFW_KEY_5 => .Num5,
+            c.GLFW_KEY_6 => .Num6,
+            c.GLFW_KEY_7 => .Num7,
+            c.GLFW_KEY_8 => .Num8,
+            c.GLFW_KEY_9 => .Num9,
+            c.GLFW_KEY_SEMICOLON => .Semicolon,
+            c.GLFW_KEY_EQUAL => .Equal,
+            c.GLFW_KEY_A => .A,
+            c.GLFW_KEY_B => .B,
+            c.GLFW_KEY_C => .C,
+            c.GLFW_KEY_D => .D,
+            c.GLFW_KEY_E => .E,
+            c.GLFW_KEY_F => .F,
+            c.GLFW_KEY_G => .G,
+            c.GLFW_KEY_H => .H,
+            c.GLFW_KEY_I => .I,
+            c.GLFW_KEY_J => .J,
+            c.GLFW_KEY_K => .K,
+            c.GLFW_KEY_L => .L,
+            c.GLFW_KEY_M => .M,
+            c.GLFW_KEY_N => .N,
+            c.GLFW_KEY_O => .O,
+            c.GLFW_KEY_P => .P,
+            c.GLFW_KEY_Q => .Q,
+            c.GLFW_KEY_R => .R,
+            c.GLFW_KEY_S => .S,
+            c.GLFW_KEY_T => .T,
+            c.GLFW_KEY_U => .U,
+            c.GLFW_KEY_V => .V,
+            c.GLFW_KEY_W => .W,
+            c.GLFW_KEY_X => .X,
+            c.GLFW_KEY_Y => .Y,
+            c.GLFW_KEY_Z => .Z,
+            else => .Unknown,
+        };
+    }
 };
+
+pub const ZEvent = union(enum) {
+    WindowClose,
+    WindowResize: struct { width: u32, height: u32 },
+    FramebufferResize: struct { width: u32, height: u32 },
+    ContentScaleChange: struct { x: f32, y: f32 },
+    KeyPressed: Key,
+    KeyReleased: Key,
+    CharInput: u32,
+    MouseScroll: struct { x: f32, y: f32 },
+    MouseMove: struct { x: f32, y: f32 },
+    MousePressed: MouseButton,
+    MouseReleased: MouseButton,
+};
+
+inline fn getWindowFromGLFW(window: ?*c.GLFWwindow) *Window {
+    const ptr = c.glfwGetWindowUserPointer(window).?;
+    return @ptrCast(@alignCast(ptr));
+}
+
+pub fn keyCallback(window: ?*c.GLFWwindow, key: c_int, scancode: c_int, action: c_int, mods: c_int) callconv(.c) void {
+    _ = scancode;
+    _ = mods;
+
+    const win = getWindowFromGLFW(window);
+    const k = Key.fromGLFW(key);
+
+    switch (action) {
+        c.GLFW_PRESS => win.dispatchEvent(.{ .KeyPressed = k }),
+        c.GLFW_RELEASE => win.dispatchEvent(.{ .KeyReleased = k }),
+        else => {},
+    }
+}
+
+pub fn mouseButtonCallback(window: ?*c.GLFWwindow, btn: c_int, action: c_int, mods: c_int) callconv(.c) void {
+    _ = mods;
+
+    const isPress = action == c.GLFW_PRESS;
+    const isRelease = action == c.GLFW_RELEASE;
+    if (!isPress and !isRelease) {
+        return;
+    }
+
+    if (btn < 0 or btn > 7) {
+        return;
+    }
+
+    const win = getWindowFromGLFW(window);
+    const button: MouseButton = @fromBackingInt(@intCast(@as(u8, @intCast(btn))));
+
+    const ev: ZEvent = if (isPress)
+        ZEvent{ .MousePressed = button }
+    else
+        ZEvent{ .MouseReleased = button };
+
+    win.dispatchEvent(ev);
+}

@@ -1,4 +1,5 @@
 const std = @import("std");
+const event = @import("event.zig");
 
 const c = @import("c");
 
@@ -38,6 +39,9 @@ fn getDefaultHeight() u32 {
 pub const Window = struct {
     window: *c.GLFWwindow,
     data: WindowData,
+
+    event_fn: *const fn (*anyopaque, event.ZEvent) void = undefined,
+    event_ctx: *anyopaque = undefined,
 
     pub fn init(allocator: std.mem.Allocator, params: WindowParams) WindowError!*Window {
         if (c.glfwInit() == 0) {
@@ -93,6 +97,21 @@ pub const Window = struct {
         return win;
     }
 
+    pub fn setEventCallback(self: *Window, context: anytype, comptime callback: fn (@TypeOf(context), event.ZEvent) void) void {
+        const Ctx = @TypeOf(context);
+        self.event_fn = struct {
+            fn dispatch(ctx: *anyopaque, ev: event.ZEvent) void {
+                callback(@as(Ctx, @ptrCast(@alignCast(ctx))), ev);
+            }
+        }.dispatch;
+        self.event_ctx = @ptrCast(context);
+
+        c.glfwSetWindowUserPointer(self.window, @ptrCast(self));
+
+        _ = c.glfwSetKeyCallback(self.window, event.keyCallback);
+        _ = c.glfwSetMouseButtonCallback(self.window, event.mouseButtonCallback);
+    }
+
     pub fn SetVsync(value: bool) void {
         c.glfwSwapInterval(@intFromBool(value));
     }
@@ -113,5 +132,9 @@ pub const Window = struct {
         c.glfwTerminate();
         c.glfwDestroyWindow(self.window);
         allocator.destroy(self);
+    }
+
+    pub fn dispatchEvent(self: *Window, ev: event.ZEvent) void {
+        self.event_fn(self.event_ctx, ev);
     }
 };
