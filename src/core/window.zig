@@ -108,12 +108,25 @@ pub const Window = struct {
 
         c.glfwSetWindowUserPointer(self.window, @ptrCast(self));
 
-        _ = c.glfwSetKeyCallback(self.window, event.keyCallback);
+        c.glfwSetWindowUserPointer(self.window, @ptrCast(self));
         _ = c.glfwSetMouseButtonCallback(self.window, event.mouseButtonCallback);
+        _ = c.glfwSetKeyCallback(self.window, event.keyButtonCallback);
+        _ = c.glfwSetCharCallback(self.window, event.charCallback);
+        _ = c.glfwSetWindowSizeCallback(self.window, event.windowResizeCallback);
+        _ = c.glfwSetFramebufferSizeCallback(self.window, event.framebufferSizeCallback);
+        _ = c.glfwSetWindowContentScaleCallback(self.window, event.contentScaleCallback);
+        _ = c.glfwSetWindowCloseCallback(self.window, event.windowCloseCallback);
+        _ = c.glfwSetCursorPosCallback(self.window, event.cursorPosCallback);
+        _ = c.glfwSetScrollCallback(self.window, event.cursorScrollCallback);
     }
 
     pub fn SetVsync(value: bool) void {
         c.glfwSwapInterval(@intFromBool(value));
+    }
+
+    pub fn setSize(self: *Window, width: u32, height: u32) void {
+        self.data.width = width;
+        self.data.height = height;
     }
 
     pub fn HandleInput(_: *const Window) void {

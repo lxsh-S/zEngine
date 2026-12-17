@@ -195,6 +195,7 @@ pub const ZEvent = union(enum) {
     ContentScaleChange: struct { x: f32, y: f32 },
     KeyPressed: Key,
     KeyReleased: Key,
+    KeyRepeated: Key,
     CharInput: u32,
     MouseScroll: struct { x: f32, y: f32 },
     MouseMove: struct { x: f32, y: f32 },
@@ -242,5 +243,88 @@ pub fn mouseButtonCallback(window: ?*c.GLFWwindow, btn: c_int, action: c_int, mo
     else
         ZEvent{ .MouseReleased = button };
 
+    win.dispatchEvent(ev);
+}
+
+pub fn keyButtonCallback(window: ?*c.GLFWwindow, key: c_int, scancode: c_int, action: c_int, mods: c_int) callconv(.c) void {
+    _ = mods;
+    _ = scancode;
+
+    const win = getWindowFromGLFW(window);
+    const mappedKey = Key.fromGLFW(key);
+    if (mappedKey == .Unknown) {
+        std.log.warn("found unknown key code: {}", .{key});
+        return;
+    }
+
+    var ev: ZEvent = undefined;
+    if (action == c.GLFW_PRESS) {
+        ev = ZEvent{ .KeyPressed = mappedKey };
+    } else if (action == c.GLFW_REPEAT) {
+        ev = ZEvent{ .KeyRepeated = mappedKey };
+    } else if (action == c.GLFW_RELEASE) {
+        ev = ZEvent{ .KeyReleased = mappedKey };
+    }
+
+    win.dispatchEvent(ev);
+}
+
+pub fn windowResizeCallback(window: ?*c.GLFWwindow, width: c_int, height: c_int) callconv(.c) void {
+    const win = getWindowFromGLFW(window);
+    win.setSize(@intCast(width), @intCast(height));
+
+    const ev = ZEvent{ .WindowResize = .{
+        .height = @intCast(height),
+        .width = @intCast(width),
+    } };
+
+    win.dispatchEvent(ev);
+}
+
+pub fn framebufferSizeCallback(window: ?*c.GLFWwindow, width: c_int, height: c_int) callconv(.c) void {
+    c.glViewport(0, 0, @intCast(width), @intCast(height));
+
+    const win = getWindowFromGLFW(window);
+
+    const ev = ZEvent{ .FramebufferResize = .{
+        .height = @intCast(height),
+        .width = @intCast(width),
+    } };
+
+    win.dispatchEvent(ev);
+}
+
+pub fn contentScaleCallback(window: ?*c.GLFWwindow, xscale: f32, yscale: f32) callconv(.c) void {
+    const win = getWindowFromGLFW(window);
+
+    const ev = ZEvent{ .ContentScaleChange = .{ .x = xscale, .y = yscale } };
+    win.dispatchEvent(ev);
+}
+
+pub fn windowCloseCallback(window: ?*c.GLFWwindow) callconv(.c) void {
+    const win = getWindowFromGLFW(window);
+    const ev: ZEvent = .WindowClose;
+    win.dispatchEvent(ev);
+}
+
+pub fn cursorPosCallback(window: ?*c.GLFWwindow, x: f64, y: f64) callconv(.c) void {
+    const win = getWindowFromGLFW(window);
+
+    const ev = ZEvent{ .MouseScroll = .{ .x = @floatCast(x), .y = @floatCast(y) } };
+    win.dispatchEvent(ev);
+}
+
+pub fn cursorScrollCallback(window: ?*c.GLFWwindow, x: f64, y: f64) callconv(.c) void {
+    const win = getWindowFromGLFW(window);
+
+    const ev = ZEvent{ .MouseScroll = .{ .x = @floatCast(x), .y = @floatCast(y) } };
+
+    win.dispatchEvent(ev);
+}
+
+pub fn charCallback(window: ?*c.GLFWwindow, codepoint: c_uint) callconv(.c) void {
+    const win = getWindowFromGLFW(window);
+
+    const ev = ZEvent{ .CharInput = @intCast(codepoint) };
     win.dispatchEvent(ev);
 }
