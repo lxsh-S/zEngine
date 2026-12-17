@@ -35,7 +35,7 @@ pub const Application = struct {
 
         switch (ev) {
             .MouseMove => |mouse_event| {
-                std.log.info("MouseScroll: x_offset={d}, y_offset={d}", .{ mouse_event.x, mouse_event.y });
+                std.log.info("MouseMove: x_offset={d}, y_offset={d}", .{ mouse_event.x, mouse_event.y });
             },
             .MouseScroll => |scroll_event| {
                 std.log.info("MouseScroll: x_offset={d}, y_offset{d}", .{ scroll_event.x, scroll_event.y });
