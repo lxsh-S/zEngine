@@ -32,10 +32,33 @@ pub const Application = struct {
 
     pub fn eventCallback(self: *Application, ev: event.ZEvent) void {
         _ = self;
+
         switch (ev) {
-            .KeyPressed, .KeyReleased => |k| std.log.info("Event: {s} ({t})", .{ @tagName(ev), k }),
-            .MousePressed, .MouseReleased => |b| std.log.info("Event: {s} ({t})", .{ @tagName(ev), b }),
-            else => std.log.info("Event: {s}", .{@tagName(ev)}),
+            .MouseMove => |mouse_event| {
+                std.log.info("MouseScroll: x_offset={d}, y_offset={d}", .{ mouse_event.x, mouse_event.y });
+            },
+            .MouseScroll => |scroll_event| {
+                std.log.info("MouseScroll: x_offset={d}, y_offset{d}", .{ scroll_event.x, scroll_event.y });
+            },
+            .KeyPressed => |key| {
+                std.log.info("KeyPressed: key={s}", .{@tagName(key)});
+            },
+            .KeyRepeated => |key| {
+                std.log.info("KetRepeated: key={s}", .{@tagName(key)});
+            },
+            .KeyReleased => |key| {
+                std.log.info("KeyReleased: key={s}", .{@tagName(key)});
+            },
+            .MousePressed => |button| {
+                std.log.info("MousePressed: button={s}", .{@tagName(button)});
+            },
+            .MouseReleased => |button| {
+                std.log.info("MouseReleased: button={s}", .{@tagName(button)});
+            },
+
+            else => {
+                std.log.info("Event: {s}", .{@tagName(ev)});
+            },
         }
     }
 
