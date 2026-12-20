@@ -1,5 +1,6 @@
 const std = @import("std");
 
+const Input = @import("input.zig").InputManager;
 const win = @import("window.zig");
 const WindowParams = win.WindowParams;
 const Window = win.Window;
@@ -32,6 +33,8 @@ pub const Application = struct {
 
     pub fn eventCallback(self: *Application, ev: event.ZEvent) void {
         _ = self;
+        // the switch we wrote should handle it
+        Input.Update(ev);
 
         switch (ev) {
             .MouseMove => |mouse_event| {

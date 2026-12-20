@@ -1,6 +1,7 @@
 const std = @import("std");
 const c = @import("c");
 
+const Input = @import("core/input.zig").InputManager;
 const Application = @import("core/application.zig").Application;
 const Shader = @import("graphics/opengl/shader.zig").Shader;
 const VertexArray = @import("graphics/opengl/vertex_array.zig").VertexArray;
@@ -58,18 +59,43 @@ pub fn run() void {
     c.glVertexAttribPointer(0, 3, c.GL_FLOAT, c.GL_FALSE, 3 * @sizeOf(f32), @ptrFromInt(0));
     c.glEnableVertexAttribArray(0);
 
+    const speed: f32 = 0.02;
+    const offset_loc = c.glGetUniformLocation(shader.id, "u_offset");
+
+    var offset_x: f32 = 0.0;
+    var offset_y: f32 = 0.0;
+
     // so as 0, while window not close
     while (!app.window.shouldCloseWindow()) {
         app.window.HandleInput();
+
+        // input
+        if (Input.IsKeyHeld(.A)) {
+            offset_x -= speed;
+        }
+
+        if (Input.IsKeyHeld(.D)) {
+            offset_x += speed;
+        }
+
+        if (Input.IsKeyHeld(.W)) {
+            offset_y += speed;
+        }
+
+        if (Input.IsKeyHeld(.S)) {
+            offset_y -= speed;
+        }
 
         c.glad_glClearColor.?(0.4, 0.4, 0.4, 1);
         c.glad_glClear.?(c.GL_COLOR_BUFFER_BIT);
 
         shader.bind();
+        c.glUniform2f(offset_loc, offset_x, offset_y);
         vao.bind();
         c.glDrawElements(c.GL_TRIANGLES, 6, c.GL_UNSIGNED_INT, @ptrFromInt(0));
 
         app.window.swapBuffers();
+        Input.Clear();
     }
 
     app.window.HandleInput();
