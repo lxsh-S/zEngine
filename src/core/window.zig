@@ -71,7 +71,7 @@ pub const Window = struct {
         errdefer c.glfwDestroyWindow(window);
 
         c.glfwMakeContextCurrent(window);
-        Window.SetVsync(true);
+        Window.SetVsync(false);
 
         const loader: c.GLADloadproc = @ptrCast(&c.glfwGetProcAddress);
         if (c.gladLoadGLLoader(loader) == 0) {
@@ -149,5 +149,11 @@ pub const Window = struct {
 
     pub fn dispatchEvent(self: *Window, ev: event.ZEvent) void {
         self.event_fn(self.event_ctx, ev);
+    }
+
+    // get time from glfw for
+    // delta time
+    pub fn GetTime() f64 {
+        return c.glfwGetTime();
     }
 };

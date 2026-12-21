@@ -59,7 +59,7 @@ pub fn run() void {
     c.glVertexAttribPointer(0, 3, c.GL_FLOAT, c.GL_FALSE, 3 * @sizeOf(f32), @ptrFromInt(0));
     c.glEnableVertexAttribArray(0);
 
-    const speed: f32 = 0.02;
+    const speed: f32 = 2;
     const offset_loc = c.glGetUniformLocation(shader.id, "u_offset");
 
     var offset_x: f32 = 0.0;
@@ -69,21 +69,26 @@ pub fn run() void {
     while (!app.window.shouldCloseWindow()) {
         app.window.HandleInput();
 
+        // update time
+        const current_time = Window.GetTime();
+        app.time.update(@floatCast(current_time));
+
         // input
         if (Input.IsKeyHeld(.A)) {
-            offset_x -= speed;
+            // using time now so no vsync issues :) !
+            offset_x -= speed * app.time.delta_time;
         }
 
         if (Input.IsKeyHeld(.D)) {
-            offset_x += speed;
+            offset_x += speed * app.time.delta_time;
         }
 
         if (Input.IsKeyHeld(.W)) {
-            offset_y += speed;
+            offset_y += speed * app.time.delta_time;
         }
 
         if (Input.IsKeyHeld(.S)) {
-            offset_y -= speed;
+            offset_y -= speed * app.time.delta_time;
         }
 
         c.glad_glClearColor.?(0.4, 0.4, 0.4, 1);
