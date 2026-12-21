@@ -1,0 +1,17 @@
+.{
+    .name = .editor,
+    .version = "0.0.0",
+    .fingerprint = 0xccf1f1ba47d587e8, // Changing this has security and trust implications.
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{
+        .zEngine_runtime = .{
+            .path = "..",
+        },
+    },
+
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}
