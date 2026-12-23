@@ -33,46 +33,20 @@ pub fn build(b: *std.Build) void {
     mod.linkLibrary(glfw_dep.artifact("glfw"));
     mod.linkLibrary(glad_dep.artifact("glad"));
 
-    const exe = b.addExecutable(.{
-        .name = "zEngine",
-        .root_module = b.createModule(.{
-            .root_source_file = b.path("src/main.zig"),
-            .target = target,
-            .optimize = optimize,
-            .imports = &.{
-                .{ .name = "zEngine", .module = mod },
-            },
-        }),
+    const check = b.step("check", "check if the lib compiles");
+    const lib_check = b.createModule(.{
+        .root_source_file = b.path("src/root.zig"),
+        .target = target,
+        .optimize = optimize,
     });
 
-    exe.root_module.addImport("c", c_mod);
+    lib_check.linkLibrary(glfw_dep.artifact("glfw"));
+    lib_check.linkLibrary(glad_dep.artifact("glad"));
 
-    exe.root_module.linkLibrary(glfw_dep.artifact("glfw"));
-    exe.root_module.linkLibrary(glad_dep.artifact("glad"));
-
-    b.installArtifact(exe);
-
-    const run_step = b.step("run", "Run the app");
-
-    const run_cmd = b.addRunArtifact(exe);
-    run_step.dependOn(&run_cmd.step);
-
-    run_cmd.step.dependOn(b.getInstallStep());
-
-    run_cmd.addPassthruArgs();
-
-    const mod_tests = b.addTest(.{
-        .root_module = mod,
+    const check_compile = b.addObject(.{
+        .name = "zephyr_runtime_check",
+        .root_module = lib_check,
     });
 
-    const run_mod_tests = b.addRunArtifact(mod_tests);
-
-    const exe_tests = b.addTest(.{
-        .root_module = exe.root_module,
-    });
-
-    const run_exe_tests = b.addRunArtifact(exe_tests);
-    const test_step = b.step("test", "Run tests");
-    test_step.dependOn(&run_mod_tests.step);
-    test_step.dependOn(&run_exe_tests.step);
+    check.dependOn(&check_compile.step);
 }
