@@ -22,10 +22,10 @@ pub const indices = [_]u32{
 };
 
 // vertex shader
-const vs_src: [*c]const u8 = @embedFile(vertex_shader);
+const vs_src: [*c]const u8 = @embedFile("assets/shaders/vertex.glsl");
 
 // fragment shader
-const fs_src: [*c]const u8 = @embedFile(fragment_shader);
+const fs_src: [*c]const u8 = @embedFile("assets/shaders/fragment.glsl");
 
 pub fn main() void {
     std.log.info("startin zEngine...", .{});

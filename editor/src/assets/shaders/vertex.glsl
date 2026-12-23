@@ -7,5 +7,5 @@ uniform vec2 u_offset;
 out vec3 vertexPos;
 
 void main() {
-	gl_Position = vec4(aPos.x + u_offset.x, aPos.y + u_offset.y, aPos.z, 1.0);	
+	gl_Position = vec4(aPso.x + u_offset.x, aPos.y + u_offset.y, aPos.z, 1.0);
 }
