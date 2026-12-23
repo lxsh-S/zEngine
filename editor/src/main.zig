@@ -1,5 +1,6 @@
 const std = @import("std");
 const ze = @import("zEngine_runtime");
+const c = ze.c;
 
 const Application = ze.Application;
 const VertexArray = ze.VertexArray;
@@ -55,11 +56,11 @@ pub fn main() void {
 
     vao.bind();
 
-    ze.glVertexAttribPointer(0, 3, ze.GL_FLOAT, ze.GL_FALSE, 3 * @sizeOf(f32), @ptrFromInt(0));
-    ze.glEnableVertexAttribArray(0);
+    c.glVertexAttribPointer(0, 3, c.GL_FLOAT, c.GL_FALSE, 3 * @sizeOf(f32), @ptrFromInt(0));
+    c.glEnableVertexAttribArray(0);
 
     const speed: f32 = 2;
-    const offset_loc = ze.glGetUniformLocation(shader.id, "u_offset");
+    const offset_loc = c.glGetUniformLocation(shader.id, "u_offset");
 
     var offset_x: f32 = 0.0;
     var offset_y: f32 = 0.0;
@@ -89,13 +90,13 @@ pub fn main() void {
             offset_y += speed * app.time.delta_time;
         }
 
-        ze.glad_glClearColor.?(0.4, 0.4, 0.4, 1);
-        ze.glad_glClear.?(ze.GL_COLOR_BUFFER_BIT);
+        c.glad_glClearColor.?(0.4, 0.4, 0.4, 1);
+        c.glad_glClear.?(c.GL_COLOR_BUFFER_BIT);
 
         shader.bind();
-        ze.glUniform2f(offset_loc, offset_x, offset_y);
+        c.glUniform2f(offset_loc, offset_x, offset_y);
         vao.bind();
-        ze.glDrawElements(ze.GL_TRIANGLES, 6, ze.GL_UNSIGNED_INT, @ptrFromInt(0));
+        c.glDrawElements(c.GL_TRIANGLES, 6, c.GL_UNSIGNED_INT, @ptrFromInt(0));
 
         app.window.swapBuffers();
         Input.Clear();
