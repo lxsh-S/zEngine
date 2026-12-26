@@ -1,6 +1,7 @@
 const std = @import("std");
 pub const c = @import("c");
 
+pub const ZEvent = @import("core/event.zig").ZEvent;
 pub const Input = @import("core/input.zig").InputManager;
 pub const Application = @import("core/application.zig").Application;
 pub const Shader = @import("graphics/opengl/shader.zig").Shader;

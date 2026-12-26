@@ -65,4 +65,11 @@ pub const Application = struct {
         self.window.deinit(self.allocator);
         self.allocator.destroy(self);
     }
+
+    pub fn pushScene(self: *Application, comptime scene: type, is_active: bool) void {
+        self.scene_manager.addScene(scene, is_active) catch |err| {
+            std.log.err("failed to push the scene my boiii: {}\n", .{err});
+            return;
+        };
+    }
 };

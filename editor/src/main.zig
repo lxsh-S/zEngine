@@ -2,6 +2,7 @@ const std = @import("std");
 const ze = @import("zEngine_runtime");
 const c = ze.c;
 
+const GameScene = @import("game_scene.zig").GameScene;
 const Application = ze.Application;
 const VertexArray = ze.VertexArray;
 const Shader = ze.Shader;
@@ -29,62 +30,6 @@ pub fn main() void {
 
     defer app.deinit();
 
-    var vao = VertexArray.init(&vertices, &indices);
-
-    const shader = Shader.init(vs_src, fs_src) catch |err| {
-        std.log.err("error creating shader....: {t}\n", .{err});
-        return;
-    };
-
-    vao.bind();
-
-    c.glVertexAttribPointer(0, 3, c.GL_FLOAT, c.GL_FALSE, 3 * @sizeOf(f32), @ptrFromInt(0));
-    c.glEnableVertexAttribArray(0);
-
-    const speed: f32 = 2;
-    const offset_loc = c.glGetUniformLocation(shader.id, "u_offset");
-
-    var offset_x: f32 = 0.0;
-    var offset_y: f32 = 0.0;
-
-    while (!app.window.shouldCloseWindow()) {
-        app.window.HandleInput();
-
-        //update time
-        const current_time = Window.GetTime();
-        app.time.update(@floatCast(current_time));
-
-        // input for the input system
-        // will use delta time to prevent speed issues when vsync is off
-        if (Input.IsKeyHeld(.A)) {
-            offset_x -= speed * app.time.delta_time;
-        }
-
-        if (Input.IsKeyHeld(.D)) {
-            offset_x += speed * app.time.delta_time;
-        }
-
-        if (Input.IsKeyHeld(.S)) {
-            offset_y -= speed * app.time.delta_time;
-        }
-
-        if (Input.IsKeyHeld(.W)) {
-            offset_y += speed * app.time.delta_time;
-        }
-
-        c.glad_glClearColor.?(0.4, 0.4, 0.4, 1);
-        c.glad_glClear.?(c.GL_COLOR_BUFFER_BIT);
-
-        shader.bind();
-        c.glUniform2f(offset_loc, offset_x, offset_y);
-        vao.bind();
-        c.glDrawElements(c.GL_TRIANGLES, 6, c.GL_UNSIGNED_INT, @ptrFromInt(0));
-
-        app.window.swapBuffers();
-        Input.Clear();
-    }
-
-    app.window.HandleInput();
-
-    std.log.info("shutting down!...\n", .{});
+    app.pushScene(GameScene, true);
+    app.run();
 }
