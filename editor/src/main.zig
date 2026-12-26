@@ -10,24 +10,6 @@ const Window = ze.Window;
 
 pub const std_options = ze.recommended_std_options;
 
-pub const vertices = [_]f32{
-    0.5,  0.5,  0.0,
-    0.5,  -0.5, 0.0,
-    -0.5, -0.5, 0.0,
-    -0.5, 0.5,  0.0,
-};
-
-pub const indices = [_]u32{
-    0, 1, 3, // first trianglr
-    1, 2, 3, //second one
-};
-
-// vertex shader
-const vs_src: [*c]const u8 = @embedFile("assets/shaders/vertex.glsl");
-
-// fragment shader
-const fs_src: [*c]const u8 = @embedFile("assets/shaders/fragment.glsl");
-
 pub fn main() void {
     std.log.info("startin zEngine...", .{});
 
