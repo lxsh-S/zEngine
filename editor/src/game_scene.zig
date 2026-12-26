@@ -60,7 +60,7 @@ pub const GameScene = struct {
         }
 
         if (Input.IsKeyHeld(.W)) {
-            self.offset_x += speed * delta_time;
+            self.offset_y += speed * delta_time;
         }
 
         if (Input.IsKeyHeld(.S)) {
