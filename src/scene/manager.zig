@@ -12,7 +12,7 @@ pub const SceneManager = struct {
     allocator: std.mem.Allocator,
     active_scene_index: usize,
 
-    pub fn init(allocator: std.mem.Allocator) SceneManagerError!SceneManager {
+    pub fn init(allocator: std.mem.Allocator) SceneManagerError!*SceneManager {
         const manager = allocator.create(SceneManager) catch |err| {
             std.log.err("failed to allocate SC lil bro: {}", .{err});
             return SceneManagerError.OutOfMemory;
@@ -56,6 +56,11 @@ pub const SceneManager = struct {
     pub fn handleEvent(self: *SceneManager, e: ZEvent) void {
         const active_scene = self.getActiveScene();
         active_scene.onEvent(e);
+    }
+
+    pub fn initScene(self: *SceneManager) void {
+        const active_scene = self.getActiveScene();
+        active_scene.onStartup(self.allocator);
     }
 
     pub fn deinitScene(self: *SceneManager) void {

@@ -1,5 +1,6 @@
 const std = @import("std");
 
+const SceneManager = @import("../scene/scene.zig").SceneManager;
 const Time = @import("time.zig").Time;
 const Input = @import("input.zig").InputManager;
 const win = @import("window.zig");
@@ -13,6 +14,7 @@ pub const ApplicationError = error{
 };
 
 pub const Application = struct {
+    scene_manager: *SceneManager,
     window: *Window,
     allocator: std.mem.Allocator,
     time: Time,
@@ -25,6 +27,7 @@ pub const Application = struct {
 
         const app = try allocator.create(Application);
         app.* = Application{
+            .scene_manager = try .init(allocator),
             .allocator = allocator,
             .window = window,
             // init time
@@ -35,38 +38,27 @@ pub const Application = struct {
         return app;
     }
 
-    pub fn eventCallback(self: *Application, ev: event.ZEvent) void {
-        _ = self;
-        // the switch we wrote should handle it
-        Input.Update(ev);
+    pub fn run(app: Application) void {
+        app.scene_manager.initScene();
 
-        switch (ev) {
-            .MouseMove => |mouse_event| {
-                std.log.info("MouseMove: x_offset={d}, y_offset={d}", .{ mouse_event.x, mouse_event.y });
-            },
-            .MouseScroll => |scroll_event| {
-                std.log.info("MouseScroll: x_offset={d}, y_offset{d}", .{ scroll_event.x, scroll_event.y });
-            },
-            .KeyPressed => |key| {
-                std.log.info("KeyPressed: key={s}", .{@tagName(key)});
-            },
-            .KeyRepeated => |key| {
-                std.log.info("KetRepeated: key={s}", .{@tagName(key)});
-            },
-            .KeyReleased => |key| {
-                std.log.info("KeyReleased: key={s}", .{@tagName(key)});
-            },
-            .MousePressed => |button| {
-                std.log.info("MousePressed: button={s}", .{@tagName(button)});
-            },
-            .MouseReleased => |button| {
-                std.log.info("MouseReleased: button={s}", .{@tagName(button)});
-            },
+        while (app.window.shouldCloseWindow()) {
+            const current_time = Window.GetTime();
+            app.time.update(@floatCast(current_time));
 
-            else => {
-                std.log.info("Event: {s}", .{@tagName(ev)});
-            },
+            Window.HandleInput();
+
+            app.scene_manager.updateScene(app.time.delta_time);
+            app.window.swapBuffers();
+
+            Input.Clear();
         }
+
+        Window.HandleInput();
+    }
+
+    pub fn eventCallback(self: *Application, ev: event.ZEvent) void {
+        Input.Update(ev);
+        self.scene_manager.handleEvent(ev);
     }
 
     pub fn deinit(self: *Application) void {
