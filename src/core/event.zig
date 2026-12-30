@@ -310,7 +310,7 @@ pub fn windowCloseCallback(window: ?*c.GLFWwindow) callconv(.c) void {
 pub fn cursorPosCallback(window: ?*c.GLFWwindow, x: f64, y: f64) callconv(.c) void {
     const win = getWindowFromGLFW(window);
 
-    const ev = ZEvent{ .MouseScroll = .{ .x = @floatCast(x), .y = @floatCast(y) } };
+    const ev = ZEvent{ .MouseMove = .{ .x = @floatCast(x), .y = @floatCast(y) } };
     win.dispatchEvent(ev);
 }
 

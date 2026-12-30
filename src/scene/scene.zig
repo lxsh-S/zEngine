@@ -15,6 +15,7 @@ pub const Scene = struct {
         onEvent: *const fn (ptr: *anyopaque, e: ZEvent) void,
         onUpdate: *const fn (ptr: *anyopaque, delta_time: f32) void,
         onCleanup: *const fn (ptr: *anyopaque, allocator: std.mem.Allocator) void,
+        destroy: *const fn (ptr: *anyopaque, allocator: std.mem.Allocator) void,
     };
 
     pub fn init(
@@ -44,6 +45,11 @@ pub const Scene = struct {
                 const self: *T = @ptrCast(@alignCast(ptr));
                 T.onCleanup(self, alloc);
             }
+
+            fn destroy(ptr: *anyopaque, alloc: std.mem.Allocator) void {
+                const self: *T = @ptrCast(@alignCast(ptr));
+                alloc.destroy(self);
+            }
         };
 
         const instance = allocator.create(T) catch |err| {
@@ -58,6 +64,7 @@ pub const Scene = struct {
                 .onUpdate = gen.onUpdate,
                 .onEvent = gen.onEvent,
                 .onCleanup = gen.onCleanup,
+                .destroy = gen.destroy,
             },
             .is_active = is_active,
         };
@@ -77,6 +84,10 @@ pub const Scene = struct {
 
     pub fn onCleanup(self: *Scene, allocator: std.mem.Allocator) void {
         self.vtable.onCleanup(self.ptr, allocator);
+    }
+
+    pub fn destroy(self: *Scene, allocator: std.mem.Allocator) void {
+        self.vtable.destroy(self.ptr, allocator);
     }
 };
 

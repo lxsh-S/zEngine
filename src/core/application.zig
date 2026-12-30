@@ -1,6 +1,6 @@
 const std = @import("std");
 
-const SceneManager = @import("../scene/scene.zig").SceneManager;
+const SceneManager = @import("../scene/manager.zig").SceneManager;
 const Time = @import("time.zig").Time;
 const Input = @import("input.zig").InputManager;
 const win = @import("window.zig");
@@ -38,14 +38,14 @@ pub const Application = struct {
         return app;
     }
 
-    pub fn run(app: Application) void {
+    pub fn run(app: *Application) void {
         app.scene_manager.initScene();
 
-        while (app.window.shouldCloseWindow()) {
+        while (!app.window.shouldCloseWindow()) {
             const current_time = Window.GetTime();
             app.time.update(@floatCast(current_time));
 
-            Window.HandleInput();
+            app.window.HandleInput();
 
             app.scene_manager.updateScene(app.time.delta_time);
             app.window.swapBuffers();
@@ -53,7 +53,7 @@ pub const Application = struct {
             Input.Clear();
         }
 
-        Window.HandleInput();
+        app.window.HandleInput();
     }
 
     pub fn eventCallback(self: *Application, ev: event.ZEvent) void {
@@ -62,6 +62,7 @@ pub const Application = struct {
     }
 
     pub fn deinit(self: *Application) void {
+        self.scene_manager.deinit();
         self.window.deinit(self.allocator);
         self.allocator.destroy(self);
     }

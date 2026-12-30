@@ -23,13 +23,18 @@ pub const SceneManager = struct {
             .scenes = .empty,
             .active_scene_index = 0,
         };
+        return manager;
     }
 
     // for deiniting properly
     pub fn deinit(self: *SceneManager) void {
-        const active_scene = self.getActiveScene();
-        active_scene.onCleanup(self.allocator);
-        self.scenes.deinit(self);
+        if (self.scenes.items.len > 0) {
+            self.getActiveScene().onCleanup(self.allocator);
+        }
+        for (self.scenes.items) |*scene| {
+            scene.destroy(self.allocator);
+        }
+        self.scenes.deinit(self.allocator);
         self.allocator.destroy(self);
     }
 
@@ -40,6 +45,10 @@ pub const SceneManager = struct {
     // for adding the scenes, i thingk scene as a type is fine
     pub fn addScene(self: *SceneManager, comptime scene: type, is_active: bool) SceneManagerError!void {
         const s = Scene.init(scene, self.allocator, is_active) catch {
+            return SceneManagerError.OutOfMemory;
+        };
+
+        self.scenes.append(self.allocator, s) catch {
             return SceneManagerError.OutOfMemory;
         };
 

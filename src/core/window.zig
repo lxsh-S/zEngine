@@ -142,8 +142,8 @@ pub const Window = struct {
     }
 
     pub fn deinit(self: *Window, allocator: std.mem.Allocator) void {
-        c.glfwTerminate();
         c.glfwDestroyWindow(self.window);
+        c.glfwTerminate();
         allocator.destroy(self);
     }
 

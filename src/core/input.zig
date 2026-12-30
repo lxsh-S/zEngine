@@ -86,7 +86,7 @@ pub const InputManager = struct {
 
             event.ZEvent.MouseReleased => |mouse_event| {
                 const button = @backingInt(mouse_event);
-                self.pressed_buttons[button] = true;
+                self.released_buttons[button] = true;
                 self.held_buttons[button] = false;
             },
             else => {},
