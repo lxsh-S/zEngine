@@ -6,15 +6,15 @@ A simple game engine in zig!
 
 ## Why?
 
-I want to learn zig and systems programming in some depth and chose to write a simple runtime which zEngine would originally be. I realised I could make it much bigger and now started working on the editor which is no where near complte.
+I want to learn zig and systems programming in some depth and chose to write a simple runtime which zEngine would originally be. I realised I could make it much bigger and now started working on the editor which is no where near complete.
 
 ## Features
 
-- currently I can simply put the engine as having a GLFW window with vsync off
+- currently I can simply put that the engine as having a GLFW window with vsync off
 - it has keyboard and mouse input
 - event system
 - a vtable which we can use to swap scene types
-- delta-time movement for no vsync
+- delta-time movement for no vsync, so that speed doesnt depend on framerate (vsync is off by default)
 - wrappers for shader and vertex buffers (ofc glsl)
 - a small sandbox app for now, where we can move with WASD
 
@@ -41,7 +41,7 @@ So, in zEngine a scene is a struct with four funcs:
 
 ## Reviewer?
 
-Currently we only have a quad in the sandbox app with WASD controls try!, the other features are still to be developed completely which I'll do after my finals in march
+Currently we only have a quad in the sandbox app with WASD controls. try it!, the other features are still to be developed completely which I'll do after my final exams in march
 
 - Get the released binary from the releases page
 - make it executable
