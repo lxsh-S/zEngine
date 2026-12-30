@@ -42,7 +42,8 @@ So, in zEngine a scene is a struct with four funcs:
 
 ## Reviewer?
 
-Currently we only have a quad in the sandbox app with WASD controls. try it!, the other features are still to be developed completely which I'll do after my final exams in march
+Currently we only have a quad in the sandbox app with WASD controls. try it!, (the runtime, event manager and input system work behind the back) although the event manager logs to the terminal.The other features are still to be developed completely which I'll do after my final exams in march
+
 
 - Get the released binary from the releases page
 - make it executable
